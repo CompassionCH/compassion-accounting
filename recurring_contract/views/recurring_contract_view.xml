@@ -63,7 +63,7 @@
                         type="action"
                         string="Terminate"
                         class="oe_highlight"
-                        invisible="state in ('terminated','cancelled') or end_date"
+                        invisible="state in ('terminated','cancelled')"
                     />
                 </header>
                 <sheet>

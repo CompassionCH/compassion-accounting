@@ -431,8 +431,7 @@ class ContractGroup(models.Model):
         self.ensure_one()
         active_contracts = self.active_contract_ids
         open_invoices = active_contracts.mapped("open_invoice_ids").filtered(
-            lambda i: i.invoice_date
-            or i.date >= invoicing_date
+            lambda i: (i.invoice_date or i.date) >= invoicing_date
             and (i.invoice_date or i.date).year == invoicing_date.year
         )
 
