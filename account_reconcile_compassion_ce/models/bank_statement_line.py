@@ -156,6 +156,20 @@ class BankStatementLine(models.Model):
             data, reconcile_model, reconcile_auxiliary_id
         )
         nb_kept_lines = len([line for line in data if line["kind"] != "suspense"])
+        if qr_rule:
+            # The analytic distribution of a write-off button is set by hand
+            # once and doesn't follow the distribution models: an automatic
+            # booking takes the one of the models, as a manual booking of
+            # the product does (on_change_manual_product_id).
+            for line in new_data[nb_kept_lines:]:
+                line["analytic_distribution"] = self._get_qr_analytic_distribution(
+                    self.env["account.account"].browse(
+                        self._get_line_id(line, "account_id")
+                    ),
+                    self.env["product.product"].browse(
+                        self._get_line_id(line, "product_id")
+                    ),
+                )
         if qr_rule and not reconcile_model.id:
             # Temporary model, it can't be referenced on the journal items
             for line in new_data[nb_kept_lines:]:
@@ -216,7 +230,8 @@ class BankStatementLine(models.Model):
         """T3622 How to book the product of the QR reference: with the
         write-off button of the product if there is one, otherwise with a
         temporary model booking everything on the income account of the
-        product.
+        product. The analytic distribution comes from the distribution
+        models in both cases (_reconcile_data_by_model).
         :return: account.reconcile.model (maybe a new record), empty if none
         """
         model_obj = self.env["account.reconcile.model"]
@@ -240,19 +255,6 @@ class BankStatementLine(models.Model):
         account = product.with_company(self.company_id).property_account_income_id
         if not account:
             return model_obj
-        partner = self._get_qr_partner()
-        analytic_distribution = self.env[
-            "account.analytic.distribution.model"
-        ]._get_distribution(
-            {
-                "product_id": product.id,
-                "product_categ_id": product.categ_id.id,
-                "partner_id": partner.id,
-                "partner_category_id": partner.category_id.ids,
-                "account_prefix": account.code,
-                "company_id": self.company_id.id,
-            }
-        )
         return model_obj.new(
             {
                 "name": product.name,
@@ -264,11 +266,30 @@ class BankStatementLine(models.Model):
                             "account_id": account.id,
                             "product_id": product.id,
                             "label": product.name,
-                            "analytic_distribution": analytic_distribution,
                         }
                     )
                 ],
             }
+        )
+
+    def _get_qr_analytic_distribution(self, account, product):
+        """Analytic distribution of the distribution models for a booking of
+        the QR reference on this account and product, with the partner of
+        the QR reference."""
+        account = account.with_company(self.company_id)
+        partner = self._get_qr_partner()
+        return (
+            self.env["account.analytic.distribution.model"]._get_distribution(
+                {
+                    "product_id": product.id,
+                    "product_categ_id": product.categ_id.id,
+                    "partner_id": partner.id,
+                    "partner_category_id": partner.category_id.ids,
+                    "account_prefix": account.code,
+                    "company_id": self.company_id.id,
+                }
+            )
+            or False
         )
 
     def _get_gift_reference(self):
