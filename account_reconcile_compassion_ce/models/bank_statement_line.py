@@ -99,6 +99,14 @@ class BankStatementLine(models.Model):
             value = value[0]
         return value or False
 
+    def _add_account_move_line(self, move_line, keep_current=False):
+        """T2764 Put the partner of the chosen journal item on the statement
+        line, so that the search views (match list, etc.) filter on it."""
+        res = super()._add_account_move_line(move_line, keep_current=keep_current)
+        if not self.partner_id and move_line.partner_id:
+            self.partner_id = move_line.partner_id
+        return res
+
     def _process_manual_reconcile_from_line(self, line):
         """Also restore the custom manual fields from line data.
 
