@@ -31,8 +31,12 @@ class AccountPaymentLine(models.Model):
                 else:
                     rec.move_line_id = False
                     rec.returned = True
-                    rec.payment_ids.action_draft()
-                    rec.payment_ids.action_cancel()
+                    # force_delete: cancelling deletes the draft payment entry,
+                    # which core forbids for non-accountants when the entry is
+                    # not the last of its sequence chain.
+                    payments = rec.payment_ids.with_context(force_delete=True)
+                    payments.action_draft()
+                    payments.action_cancel()
             else:
                 raise exceptions.UserError(
                     _("Payment is reconciled and cannot be cancelled.")
