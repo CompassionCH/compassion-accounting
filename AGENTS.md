@@ -17,9 +17,9 @@ which only the Swiss deployment has. The `_ee` addons need Odoo Enterprise, whic
 the Nordic deployment has. Swiss sponsorship uses `account_reconcile_compassion_ce`.
 Its `account_reconcile_model_partner_matching.py` is copied in
 `account_reconcile_compassion_ee`: apply a fix to it in both addons. Its
-`account_reconcile_model.py` holds the `_ee` copy plus Swiss rules on QR references and
-on the contacts of a company: apply a fix to the shared code in both addons, and keep
-Swiss rules in `_ce`.
+`account_reconcile_model.py` holds the `_ee` copy plus Swiss rules, such as matching on
+QR references and on the contacts of a company: apply a fix to the shared code in both
+addons, and keep Swiss rules in `_ce`.
 
 If the module has catalogs, update its existing locales. For its first catalogs,
 identify installing countries from country-addon dependencies or deployment
