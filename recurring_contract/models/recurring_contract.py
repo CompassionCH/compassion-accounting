@@ -742,7 +742,7 @@ class RecurringContract(models.Model):
             if inv_block_day and contract.end_date.day >= int(inv_block_day):
                 since_date += relativedelta(months=1)
             res |= contract.invoice_line_ids.filtered(
-                lambda invl, sd=since_date: invl.payment_state == "paid"
+                lambda invl, sd=since_date: invl.payment_state in ("paid", "in_payment")
                 and invl.due_date >= sd
             )
         return res
@@ -754,7 +754,8 @@ class RecurringContract(models.Model):
         :return: <account.move.line> recordset
         """
         return self.mapped("invoice_line_ids").filtered(
-            lambda invl: invl.payment_state != "paid" and invl.parent_state == "posted"
+            lambda invl: invl.payment_state not in ("paid", "in_payment")
+            and invl.parent_state == "posted"
         )
 
     def _updt_invoices_rc(self, vals):

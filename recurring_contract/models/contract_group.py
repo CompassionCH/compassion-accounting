@@ -466,7 +466,7 @@ class ContractGroup(models.Model):
                             "in",
                             self.active_contract_ids.mapped("product_ids").ids,
                         ),
-                        ("payment_state", "=", "paid"),
+                        ("payment_state", "in", ("paid", "in_payment")),
                     ]
                 )
                 .mapped("contract_id.contract_line_ids")
@@ -532,7 +532,7 @@ class ContractGroup(models.Model):
                         "in",
                         contracts.mapped("product_ids").ids,
                     ),
-                    ("payment_state", "=", "paid"),
+                    ("payment_state", "in", ("paid", "in_payment")),
                 ]
             )
             .mapped("contract_id.contract_line_ids")
